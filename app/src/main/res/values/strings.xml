@@ -1,3 +1,28 @@
 <resources>
     <string name="app_name">Zadanie 1</string>
+
+    <string name="top_bar_title">Formularz studenta</string>
+    <string name="card_title">Wprowadź dane studenta</string>
+    <string name="card_description">Wypełnij poprawnie wszystkie pola, aby móc przejść do kolejnego kroku.</string>
+
+    <string name="label_first_name">Imię</string>
+    <string name="label_last_name">Nazwisko</string>
+    <string name="label_marks_count">Liczba ocen (5–15)</string>
+
+    <string name="placeholder_first_name">np. Jan</string>
+    <string name="placeholder_last_name">np. Kowalski</string>
+    <string name="placeholder_marks_count">np. 10</string>
+
+    <string name="error_first_name_required">Imię jest wymagane</string>
+    <string name="error_first_name_letters">Imię może zawierać tylko litery</string>
+    <string name="error_first_name_too_short">Imię musi mieć co najmniej 2 litery</string>
+    <string name="error_last_name_required">Nazwisko jest wymagane</string>
+    <string name="error_last_name_letters">Nazwisko może zawierać tylko litery</string>
+    <string name="error_last_name_too_short">Nazwisko musi mieć co najmniej 2 litery</string>
+    <string name="error_marks_count_required">Liczba ocen jest wymagana</string>
+    <string name="error_marks_count_not_number">Wpisz liczbę całkowitą</string>
+    <string name="error_marks_count_range">Liczba ocen musi być od 5 do 15</string>
+
+    <string name="button_next">Przejdź do wprowadzania ocen</string>
+    <string name="toast_form_ok">Dane poprawne</string>
 </resources>
