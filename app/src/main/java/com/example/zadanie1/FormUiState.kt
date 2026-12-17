@@ -9,7 +9,8 @@ data class FormUiState(
     val marksCountError: Int? = FormValidator.validateMarksCount(""),
     val isFirstNameTouched: Boolean = false,
     val isLastNameTouched: Boolean = false,
-    val isMarksCountTouched: Boolean = false
+    val isMarksCountTouched: Boolean = false,
+    val average: Double? = null
 ) {
     val isFirstNameValid: Boolean get() = firstNameError == null
     val isLastNameValid: Boolean get() = lastNameError == null
@@ -20,4 +21,6 @@ data class FormUiState(
     val showMarksCountError: Boolean get() = isMarksCountTouched && !isMarksCountValid
 
     val isFormValid: Boolean get() = isFirstNameValid && isLastNameValid && isMarksCountValid
+
+    val isPassed: Boolean get() = average != null && average >= 3.0
 }

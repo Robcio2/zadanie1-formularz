@@ -3,7 +3,7 @@
 
     <string name="top_bar_title">Formularz studenta</string>
     <string name="card_title">Wprowadź dane studenta</string>
-    <string name="card_description">Wypełnij poprawnie wszystkie pola, aby móc przejść do kolejnego kroku.</string>
+    <string name="card_description">Wypełnij poprawnie wszystkie pola, aby móc przejść do wprowadzania ocen.</string>
 
     <string name="label_first_name">Imię</string>
     <string name="label_last_name">Nazwisko</string>
@@ -24,5 +24,34 @@
     <string name="error_marks_count_range">Liczba ocen musi być od 5 do 15</string>
 
     <string name="button_next">Przejdź do wprowadzania ocen</string>
-    <string name="toast_form_ok">Dane poprawne</string>
+    <string name="average_result">Twoja średnia to %1$s</string>
+    <string name="button_passed">Super :)</string>
+    <string name="button_failed">Tym razem mi nie poszło</string>
+    <string name="toast_passed">Gratulacje! Otrzymujesz zaliczenie!</string>
+    <string name="toast_failed">Wysyłam podanie o zaliczenie warunkowe</string>
+
+    <string name="grades_title">Wprowadzanie ocen</string>
+    <string name="grades_description">Wybierz ocenę (2–5) dla każdego przedmiotu, a następnie kliknij przycisk na dole ekranu.</string>
+    <string name="grade_label">Ocena:</string>
+    <string name="subject_item">%1$d. %2$s</string>
+    <string name="button_calculate">Oblicz średnią</string>
+    <string name="back">Wróć</string>
+
+    <string-array name="subjects">
+        <item>Programowanie</item>
+        <item>Algorytmy i struktury danych</item>
+        <item>Bazy danych</item>
+        <item>Sieci komputerowe</item>
+        <item>Systemy operacyjne</item>
+        <item>Grafika komputerowa</item>
+        <item>Programowanie obiektowe</item>
+        <item>Inżynieria oprogramowania</item>
+        <item>Matematyka dyskretna</item>
+        <item>Analiza matematyczna</item>
+        <item>Fizyka</item>
+        <item>Bezpieczeństwo systemów</item>
+        <item>Aplikacje mobilne</item>
+        <item>Sztuczna inteligencja</item>
+        <item>Język angielski</item>
+    </string-array>
 </resources>

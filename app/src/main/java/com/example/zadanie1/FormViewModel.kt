@@ -15,6 +15,7 @@ class FormViewModel : ViewModel() {
         _uiState.update {
             it.copy(
                 firstName = value,
+                average = null,
                 firstNameError = FormValidator.validateFirstName(value),
                 isFirstNameTouched = true
             )
@@ -25,6 +26,7 @@ class FormViewModel : ViewModel() {
         _uiState.update {
             it.copy(
                 lastName = value,
+                average = null,
                 lastNameError = FormValidator.validateLastName(value),
                 isLastNameTouched = true
             )
@@ -35,6 +37,7 @@ class FormViewModel : ViewModel() {
         _uiState.update {
             it.copy(
                 marksCount = value,
+                average = null,
                 marksCountError = FormValidator.validateMarksCount(value),
                 isMarksCountTouched = true
             )
@@ -54,5 +57,9 @@ class FormViewModel : ViewModel() {
     fun onMarksCountFocusLost(): Boolean {
         _uiState.update { it.copy(isMarksCountTouched = true) }
         return !_uiState.value.isMarksCountValid
+    }
+
+    fun onAverageCalculated(average: Double) {
+        _uiState.update { it.copy(average = average) }
     }
 }

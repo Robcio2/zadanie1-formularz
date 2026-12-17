@@ -1,15 +1,20 @@
 package com.example.zadanie1
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +25,9 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -35,6 +42,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -45,17 +54,39 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.zadanie1.ui.theme.Zadanie1Theme
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
+
+    private val viewModel: FormViewModel by viewModels()
+
+    private val gradesLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val average = result.data?.getDoubleExtra(GradesActivity.EXTRA_AVERAGE, 0.0)
+            if (average != null) {
+                viewModel.onAverageCalculated(average)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.d("Lifecycle", "onCreate")
         enableEdgeToEdge()
         setContent {
             Zadanie1Theme {
-                StudentFormScreen()
+                StudentFormScreen(
+                    viewModel = viewModel,
+                    onOpenGrades = { marksCount ->
+                        val intent = Intent(this, GradesActivity::class.java)
+                            .putExtra(GradesActivity.EXTRA_MARKS_COUNT, marksCount)
+                        gradesLauncher.launch(intent)
+                    },
+                    onFinish = { finish() }
+                )
             }
         }
     }
@@ -99,7 +130,11 @@ fun showErrorToast(context: Context, @StringRes error: Int?) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StudentFormScreen(viewModel: FormViewModel = viewModel()) {
+fun StudentFormScreen(
+    viewModel: FormViewModel,
+    onOpenGrades: (Int) -> Unit,
+    onFinish: () -> Unit
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -118,22 +153,45 @@ fun StudentFormScreen(viewModel: FormViewModel = viewModel()) {
             )
         },
         bottomBar = {
+            val hasAverage = uiState.average != null
             Button(
                 onClick = {
-                    Log.d(
-                        "Formularz",
-                        "Dane poprawne: ${uiState.firstName} ${uiState.lastName}, oceny: ${uiState.marksCount}"
-                    )
-                    Toast.makeText(context, R.string.toast_form_ok, Toast.LENGTH_SHORT).show()
+                    when {
+                        !hasAverage -> {
+                            Log.d(
+                                "Formularz",
+                                "Dane poprawne: ${uiState.firstName} ${uiState.lastName}, oceny: ${uiState.marksCount}"
+                            )
+                            onOpenGrades(uiState.marksCount.toInt())
+                        }
+                        uiState.isPassed -> {
+                            Toast.makeText(context, R.string.toast_passed, Toast.LENGTH_LONG).show()
+                            onFinish()
+                        }
+                        else -> {
+                            Toast.makeText(context, R.string.toast_failed, Toast.LENGTH_LONG).show()
+                            onFinish()
+                        }
+                    }
                 },
                 enabled = uiState.isFormValid,
                 shape = MaterialTheme.shapes.medium,
+                colors = if (hasAverage && !uiState.isPassed) {
+                    ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                } else {
+                    ButtonDefaults.buttonColors()
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(16.dp)
             ) {
-                Text(stringResource(R.string.button_next))
+                val buttonText = when {
+                    !hasAverage -> R.string.button_next
+                    uiState.isPassed -> R.string.button_passed
+                    else -> R.string.button_failed
+                }
+                Text(stringResource(buttonText))
             }
         }
     ) { innerPadding ->
@@ -205,6 +263,12 @@ fun StudentFormScreen(viewModel: FormViewModel = viewModel()) {
                     )
                 }
             }
+
+            val average = uiState.average
+            if (average != null) {
+                Spacer(modifier = Modifier.height(16.dp))
+                AverageCard(average = average, isPassed = uiState.isPassed)
+            }
         }
     }
 }
@@ -259,4 +323,29 @@ fun FormField(
                 }
             }
     )
+}
+
+@Composable
+fun AverageCard(average: Double, isPassed: Boolean) {
+    val formatted = String.format(Locale.US, "%.2f", average)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isPassed) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.errorContainer
+            }
+        )
+    ) {
+        Text(
+            text = stringResource(R.string.average_result, formatted),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp)
+        )
+    }
 }
